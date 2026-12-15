@@ -1,8 +1,14 @@
 # t3-annotate
 
+**Bringing t3codes embedded browser annotation to chrome.**
+
 > **Unofficial.** This project is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
 
 Annotate a running web app in Chrome and send the request to the matching [T3 Code](https://github.com/pingdotgg/t3code) thread.
+
+[![Watch the demo: install the extension from chrome://extensions, pair it with T3 Code, and send an annotation](./docs/demo.jpg)](https://youtu.be/bEXkWIM8RYs)
+
+_Watch the demo (90 seconds): install, pair, annotate and update._
 
 - **Chrome extension:** select elements, mark regions, draw, try style changes, and send them with a screenshot. The picker is T3 Code's own.
 - **Helper:** a small command that runs beside your app and works out which project and thread a server belongs to.
@@ -27,6 +33,8 @@ pnpm build
    ```sh
    npx github:eli-jordan/t3-annotate#helper
    ```
+
+To update, run `git pull`, `pnpm install` and `pnpm build`, then press **Update** on `chrome://extensions`.
 
 ## Use
 
