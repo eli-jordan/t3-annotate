@@ -1,6 +1,7 @@
 import { installPageWorld } from "#t3code/PageWorld";
 
 import { CONTEXT_REPLY, CONTEXT_REQUEST } from "../shared/pageWorldEvents.ts";
+import { withReactSource } from "./reactSource.ts";
 
 declare global {
   interface Window {
@@ -23,7 +24,10 @@ if (!window.t3AnnotatePageWorld) {
           new CustomEvent(CONTEXT_REPLY, { detail: JSON.stringify({ id, context }) }),
         );
       if (!(element instanceof Element)) return reply();
-      pageWorld.elementContext(element).then(reply, () => reply());
+      pageWorld.elementContext(element).then(
+        (context) => reply(withReactSource(context, element)),
+        () => reply(),
+      );
     },
     true,
   );

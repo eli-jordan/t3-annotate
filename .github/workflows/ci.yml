@@ -49,9 +49,11 @@ jobs:
           for _ in $(seq 20); do grep -q "is running" helper.log && break; sleep 0.5; done
           cat helper.log
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:47832/rpc -H 'Origin: https://example.com')" = 403
-          curl -sf -X POST http://127.0.0.1:47832/rpc -H 'Content-Type: application/ndjson' \
-            --data '{"_tag":"Request","id":"1","tag":"subscribeDiscoveredLocalServers","payload":{},"headers":[]}' \
-            | grep -q '"port":47832'
+          # The RPC format is one JSON message per line, so the newline has to be sent.
+          echo '{"_tag":"Request","id":"1","tag":"subscribeDiscoveredLocalServers","payload":{},"headers":[]}' |
+            curl -sf -X POST http://127.0.0.1:47832/rpc -H 'Content-Type: application/ndjson' --data-binary @- > servers.ndjson
+          cat servers.ndjson
+          grep -q '"port":47832' servers.ndjson
 
   vendor:
     name: Copied T3 Code files
