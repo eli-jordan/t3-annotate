@@ -54,6 +54,8 @@ pnpm test
 pnpm sync:t3code    # refresh the copied T3 Code files
 ```
 
+To release, set the same version in the extension's `manifest.json` and `package.json` and the helper's `package.json`, then push a matching `v*` tag. CI drafts a GitHub release with the extension zip and the npm package. Publishing the draft and running `npm publish` on that package are done by hand.
+
 `vendor/t3code` holds unchanged T3 Code files from the commit in [vendor.json](./vendor/t3code/vendor.json). Don't edit them.
 
 ## License

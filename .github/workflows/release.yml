@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    name: Draft release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          run-install: true
+
+      - name: Check the version
+        run: |
+          for file in apps/extension/public/manifest.json apps/extension/package.json apps/bridge/package.json; do
+            test "v$(jq -r .version "$file")" = "$GITHUB_REF_NAME" || { echo "$file does not match $GITHUB_REF_NAME"; exit 1; }
+          done
+
+      - name: Check, test and build
+        run: |
+          vp run check
+          vp run test
+          vp run build
+
+      - name: Pack
+        run: |
+          mkdir release
+          (cd apps/extension/dist && zip -qr "$GITHUB_WORKSPACE/release/t3-annotate-extension-${GITHUB_REF_NAME#v}.zip" .)
+          (cd apps/bridge && npm pack --pack-destination "$GITHUB_WORKSPACE/release")
+
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --generate-notes
