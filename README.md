@@ -21,7 +21,7 @@ pnpm build
 ```
 
 1. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `apps/extension/dist`.
-2. Click the t3-annotate icon, choose **Pair T3 Code…**, and paste a pairing link from T3 Code's connection settings or `npx t3 pair`.
+2. Click the t3-annotate icon, choose **Pair T3 Code…**, and paste a pairing link or code from **Settings → Sharing & access** in T3 Code, or `npx t3 pair`.
 3. Start the helper and leave it open. It needs Git, and Node 22.18 or 24.10 and later:
 
    ```sh

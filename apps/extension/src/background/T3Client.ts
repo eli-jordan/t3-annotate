@@ -43,7 +43,7 @@ export class PairingLinkInvalidError extends Schema.TaggedError<PairingLinkInval
   { cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return "That isn't a T3 Code pairing link. Create one in T3 Code's settings under Connections, or with `t3 pair`.";
+    return "That isn't a T3 Code pairing link. Create one in T3 Code under Settings → Sharing & access, or with `t3 pair`.";
   }
 }
 
@@ -380,5 +380,7 @@ const make = Effect.gen(function* () {
 
 export const layer = Layer.effect(T3Client, make).pipe(
   Layer.provide(FetchHttpClient.layer),
+  // T3 Code prefers a cookie to our token, and Chrome would attach its web app's sign-in cookie.
+  Layer.provide(Layer.succeed(FetchHttpClient.RequestInit, { credentials: "omit" })),
   Layer.provide(Socket.layerWebSocketConstructorGlobal),
 );

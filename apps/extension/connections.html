@@ -35,7 +35,17 @@
       }
       form {
         display: flex;
+        flex-wrap: wrap;
         gap: 8px;
+      }
+      #code-address {
+        display: flex;
+        flex-basis: 100%;
+        align-items: center;
+        gap: 8px;
+      }
+      #code-address[hidden] {
+        display: none;
       }
       input {
         flex: 1;
@@ -73,16 +83,20 @@
         <input
           id="pairing-url"
           type="password"
-          placeholder="Paste a pairing link"
+          placeholder="Paste a pairing link or code"
           autocomplete="off"
           spellcheck="false"
           required
         />
         <button id="submit">Pair</button>
+        <label id="code-address" hidden>
+          T3 Code address
+          <input id="address" value="http://127.0.0.1:3773" spellcheck="false" />
+        </label>
       </form>
       <p id="status" role="status"></p>
       <p class="muted">
-        Create a pairing link in T3 Code under Settings → Connections, or run
+        Create a pairing link or code in T3 Code under Settings → Sharing &amp; access, or run
         <code>npx t3 pair</code>. It works once and gives this browser access to your projects and
         threads until you remove it.
       </p>

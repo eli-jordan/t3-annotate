@@ -9,6 +9,8 @@ const list = findElement("environments");
 const none = findElement("none");
 const form = findElement<HTMLFormElement>("pair");
 const input = findElement<HTMLInputElement>("pairing-url");
+const codeAddress = findElement("code-address");
+const address = findElement<HTMLInputElement>("address");
 const submit = findElement<HTMLButtonElement>("submit");
 const status = findElement("status");
 
@@ -48,6 +50,18 @@ const pairingServer = (pairingUrl: string): URL | null => {
   }
 };
 
+const isCode = (value: string) => value !== "" && !value.includes(":");
+
+/** T3 Code shows a bare code, not a link, while it only listens on its own machine. */
+const linkForCode = (pairingCode: string): string => {
+  try {
+    const target = resolveRemotePairingTarget({ host: address.value, pairingCode });
+    return new URL(`/pair#token=${encodeURIComponent(target.credential)}`, target.httpBaseUrl).href;
+  } catch {
+    return pairingCode;
+  }
+};
+
 const pair = async (pairingUrl: string) => {
   const server = pairingServer(pairingUrl);
   // An unreadable link goes to the service worker too, which explains what a pairing link is.
@@ -58,15 +72,21 @@ const pair = async (pairingUrl: string) => {
   const reply = await ask("pair", { pairingUrl });
   if (isFailure(reply)) return void (status.textContent = reply.error);
   input.value = "";
+  codeAddress.hidden = true;
   status.textContent = `Paired with ${reply.environment.label}. Open your app and press Ctrl+Shift+K.`;
   await load();
 };
+
+input.addEventListener("input", () => {
+  codeAddress.hidden = !isCode(input.value.trim());
+});
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   submit.disabled = true;
   status.textContent = "Pairing…";
-  void pair(input.value.trim()).finally(() => {
+  const value = input.value.trim();
+  void pair(isCode(value) ? linkForCode(value) : value).finally(() => {
     submit.disabled = false;
   });
 });
