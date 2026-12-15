@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>t3-annotate connections</title>
+    <link rel="icon" href="/icons/32.png" />
+    <link rel="stylesheet" href="/src/shared/extensionPage.css" />
+    <style>
+      main {
+        max-width: 560px;
+        margin: 48px auto;
+        padding: 0 24px;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      h2 {
+        margin: 32px 0 8px;
+        font-size: 14px;
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      li div {
+        min-width: 0;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #code-address {
+        display: flex;
+        flex-basis: 100%;
+        align-items: center;
+        gap: 8px;
+      }
+      #code-address[hidden] {
+        display: none;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: transparent;
+      }
+      form button,
+      form button:hover {
+        padding: 8px 14px;
+        color: #fff;
+        background: var(--primary);
+      }
+      form button:disabled {
+        opacity: 0.6;
+      }
+      code {
+        padding: 2px 5px;
+        border-radius: 4px;
+        background: var(--hover);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>t3-annotate</h1>
+      <p class="muted">Unofficial. Not affiliated with or endorsed by T3 Tools.</p>
+      <h2>Paired T3 Code servers</h2>
+      <ul id="environments"></ul>
+      <p id="none" class="muted" hidden>None yet.</p>
+      <h2><label for="pairing-url">Pair T3 Code</label></h2>
+      <form id="pair">
+        <input
+          id="pairing-url"
+          type="password"
+          placeholder="Paste a pairing link or code"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+        <button id="submit">Pair</button>
+        <label id="code-address" hidden>
+          T3 Code address
+          <input id="address" value="http://127.0.0.1:3773" spellcheck="false" />
+        </label>
+      </form>
+      <p id="status" role="status"></p>
+      <p class="muted">
+        Create a pairing link or code in T3 Code under Settings → Sharing &amp; access, or run
+        <code>npx t3 pair</code>. It works once and gives this browser access to your projects and
+        threads until you remove it.
+      </p>
+      <h2>Beside your app</h2>
+      <p>
+        Run <code>npx github:eli-jordan/t3-annotate#helper</code> on the computer that runs the app,
+        and leave it open. It tells this extension which folder and thread the app belongs to.
+      </p>
+    </main>
+    <script type="module" src="/src/connections/connections.ts"></script>
+  </body>
+</html>

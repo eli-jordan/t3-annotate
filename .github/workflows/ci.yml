@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: true
+
+      - name: Check
+        run: vp run check
+
+      - name: Test
+        run: vp run test
+
+      - name: Build
+        run: vp run build
+
+      - name: Start the built helper
+        shell: bash
+        run: |
+          node apps/bridge/dist/bin.mjs > helper.log 2>&1 &
+          for _ in $(seq 20); do grep -q "is running" helper.log && break; sleep 0.5; done
+          cat helper.log
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:47832/rpc -H 'Origin: https://example.com')" = 403
+          # The RPC format is one JSON message per line, so the newline has to be sent.
+          echo '{"_tag":"Request","id":"1","tag":"subscribeDiscoveredLocalServers","payload":{},"headers":[]}' |
+            curl -sf -X POST http://127.0.0.1:47832/rpc -H 'Content-Type: application/ndjson' --data-binary @- > servers.ndjson
+          cat servers.ndjson
+          grep -q '"port":47832' servers.ndjson
+
+  vendor:
+    name: Copied T3 Code files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: true
+
+      - name: Compare with the recorded commit
+        run: node scripts/sync-t3code.ts --check

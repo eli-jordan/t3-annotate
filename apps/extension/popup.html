@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>t3-annotate</title>
+    <link rel="stylesheet" href="/src/shared/extensionPage.css" />
+    <style>
+      body {
+        width: 264px;
+        padding: 8px;
+      }
+      h1 {
+        margin: 4px 8px 8px;
+      }
+      button {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        text-align: left;
+      }
+      p {
+        margin: 0;
+        padding: 4px 8px 8px;
+      }
+      hr {
+        margin: 6px 0;
+        border: 0;
+        border-top: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>t3-annotate</h1>
+    <button id="annotate">Annotate this page <kbd id="shortcut" class="muted"></kbd></button>
+    <p id="status" class="muted" role="status" hidden></p>
+    <hr />
+    <button id="connections">Loading…</button>
+    <script type="module" src="/src/popup/popup.ts"></script>
+  </body>
+</html>

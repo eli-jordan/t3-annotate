@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "t3-annotate (unofficial)",
+  "description": "Annotate a running web app and send it to a T3 Code thread. Not affiliated with or endorsed by T3 Tools.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "126",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwITHk5f9tSkKNmdkjwPMJmEnD07PgV6/HL/3EecQHRX5JqxzsGL3jZXyERRoI1VWzhf0IM0w7eECfgUQ1JjTaQ6aE9D4Buc94Mk/EkAxJXJGFJPpEqshuep4HweL1fHnhiFuxzo1LXOm/mJ7Zzvk9PE8A+l/WN76Il6U5/c3qTTFBK0fgNNqZgLbJ1tgzxkysSyR9bH1C/umqpvkEblX4vuWfFGFuvZwuoS62ZMKCqnQ70RwoCUF1IgAjQ4tFtVJwPEoeUMcmMzAzYCcMxgrRx7BbgwN/2DtmgdA/5v+O7wwAeM8qmcHtI4jX7v+P8yBJuvEs1W8kbgu9CmU4aX93QIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["*://localhost/*", "*://*.localhost/*", "*://127.0.0.1/*"],
+  "optional_host_permissions": ["*://*/*"],
+  "action": {
+    "default_title": "t3-annotate",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "options_ui": {
+    "page": "connections.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "annotate": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+K"
+      },
+      "description": "Annotate this page"
+    }
+  },
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  }
+}
