@@ -1,0 +1,25 @@
+{
+  "name": "t3-annotate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial local helper for annotating running web apps into T3 Code threads.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eli-jordan/t3-annotate.git",
+    "directory": "apps/bridge"
+  },
+  "bin": {
+    "t3-annotate": "./dist/bin.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "dependencies": {
+    "ffi-rs": "1.3.2"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.10.0"
+  }
+}
