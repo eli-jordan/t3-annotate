@@ -7,7 +7,7 @@ The helper for the [t3-annotate Chrome extension](https://github.com/eli-jordan/
 Run it on the computer that runs your app, and leave it open while you annotate:
 
 ```sh
-npx t3-annotate
+npx github:eli-jordan/t3-annotate#helper
 ```
 
 It listens only on `127.0.0.1` and refuses requests from web pages. It reports the ports, process names, working folders, Git branches and T3 Code thread ids of local servers. It never reports command lines or other environment variables.

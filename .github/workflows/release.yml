@@ -35,13 +35,24 @@ jobs:
           vp run test
           vp run build
 
-      - name: Pack
+      - name: Update the helper branch
         run: |
-          mkdir release
-          (cd apps/extension/dist && zip -qr "$GITHUB_WORKSPACE/release/t3-annotate-extension-${GITHUB_REF_NAME#v}.zip" .)
-          (cd apps/bridge && npm pack --pack-destination "$GITHUB_WORKSPACE/release")
+          mkdir helper
+          tar -xzf "$(cd apps/bridge && npm pack --silent --pack-destination "$RUNNER_TEMP" | sed "s|^|$RUNNER_TEMP/|")" -C helper --strip-components=1
+          cd helper
+          npm pkg delete devDependencies scripts
+          export GIT_INDEX_FILE="$RUNNER_TEMP/helper-index"
+          git --git-dir=../.git --work-tree=. add -Af .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          parent=$(git ls-remote origin refs/heads/helper | cut -f1)
+          if [ -n "$parent" ]; then git fetch --depth=1 origin "$parent"; fi
+          commit=$(git commit-tree "$(git write-tree)" ${parent:+-p "$parent"} -m "Helper $GITHUB_REF_NAME from $GITHUB_SHA")
+          git push origin "$commit:refs/heads/helper"
 
       - name: Create the draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --generate-notes
+        run: |
+          (cd apps/extension/dist && zip -qr "$RUNNER_TEMP/t3-annotate-extension-${GITHUB_REF_NAME#v}.zip" .)
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/t3-annotate-extension-*.zip --draft --verify-tag --generate-notes

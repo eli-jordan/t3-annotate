@@ -1,6 +1,7 @@
 {
   "name": "t3-annotate",
   "version": "0.1.0",
+  "private": true,
   "description": "Unofficial local helper for annotating running web apps into T3 Code threads.",
   "license": "MIT",
   "repository": {

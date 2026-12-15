@@ -21,7 +21,7 @@ import { isLocalHostname } from "../shared/pageAddress.ts";
 import * as T3Client from "./T3Client.ts";
 import * as TunnelHttpClient from "./TunnelHttpClient.ts";
 
-export const BRIDGE_COMMAND = "npx t3-annotate";
+export const BRIDGE_COMMAND = "npx github:eli-jordan/t3-annotate#helper";
 const BRIDGE_URL = `http://127.0.0.1:${BRIDGE_PORT}${BRIDGE_RPC_PATH}`;
 const BRIDGE_TIMEOUT = "8 seconds";
 

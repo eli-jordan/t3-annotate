@@ -5,13 +5,13 @@
 Annotate a running web app in Chrome and send the request to the matching [T3 Code](https://github.com/pingdotgg/t3code) thread.
 
 - **Chrome extension:** select elements, mark regions, draw, try style changes, and send them with a screenshot. The picker is T3 Code's own.
-- **Helper:** `npx t3-annotate` runs beside your app and works out which project and thread a server belongs to.
+- **Helper:** a small command that runs beside your app and works out which project and thread a server belongs to.
 
 Requests arrive in T3 Code as its own preview annotations, so your agent sees the element, its source, your style changes and the screenshot.
 
 ## Install
 
-Nothing is published yet, so build both parts from source. You need the Node version in [package.json](./package.json) and pnpm 12.
+Build the extension from source. You need the Node version in [package.json](./package.json) and pnpm 12.
 
 ```sh
 git clone https://github.com/eli-jordan/t3-annotate.git
@@ -22,7 +22,11 @@ pnpm build
 
 1. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `apps/extension/dist`.
 2. Click the t3-annotate icon, choose **Pair T3 Code…**, and paste a pairing link from T3 Code's connection settings or `npx t3 pair`.
-3. Start the helper with `pnpm bridge` and leave it open. Once published, this will be `npx t3-annotate`.
+3. Start the helper and leave it open. It needs Git, and Node 22.18 or 24.10 and later:
+
+   ```sh
+   npx github:eli-jordan/t3-annotate#helper
+   ```
 
 ## Use
 
@@ -54,7 +58,9 @@ pnpm test
 pnpm sync:t3code    # refresh the copied T3 Code files
 ```
 
-To release, set the same version in the extension's `manifest.json` and `package.json` and the helper's `package.json`, then push a matching `v*` tag. CI drafts a GitHub release with the extension zip and the npm package. Publishing the draft and running `npm publish` on that package are done by hand.
+Use `pnpm bridge` to run the helper from source.
+
+To release, set the same version in the extension's `manifest.json` and `package.json` and the helper's `package.json`, then push a matching `v*` tag. CI drafts a GitHub release with the extension zip and updates the `helper` branch, which holds the built helper that `npx` installs. Nothing goes to npm.
 
 `vendor/t3code` holds unchanged T3 Code files from the commit in [vendor.json](./vendor/t3code/vendor.json). Don't edit them.
 

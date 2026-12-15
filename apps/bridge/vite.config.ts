@@ -1,6 +1,6 @@
 import { defineConfig } from "vite-plus";
 
-// Everything but the native library is bundled, so `npx t3-annotate` installs little.
+// Everything but the native library is bundled, so `npx` installs little.
 export default defineConfig({
   ssr: { noExternal: true, external: ["ffi-rs"] },
   build: {
