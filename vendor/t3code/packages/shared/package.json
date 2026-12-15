@@ -1,0 +1,17 @@
+{
+  "name": "@t3tools/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@t3tools/contracts": "workspace:*",
+    "@types/mdast": "^4.0.4",
+    "effect": "catalog:",
+    "micromark-util-decode-string": "^2.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
+  }
+}

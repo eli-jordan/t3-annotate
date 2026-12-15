@@ -1,0 +1,25 @@
+{
+  "name": "@t3-annotate/monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bridge": "node apps/bridge/src/bin.ts",
+    "build": "vp run --filter \"./apps/*\" build",
+    "check": "effect-tsgo vp check",
+    "fmt": "vp fmt",
+    "sync:t3code": "node scripts/sync-t3code.ts",
+    "test": "vp test run"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/tsgo": "0.76.2",
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": "26.14.0"
+  },
+  "packageManager": "pnpm@12.26.0"
+}

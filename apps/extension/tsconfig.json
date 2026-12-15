@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "chrome"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable", "esnext.disposable"],
+    "paths": {
+      "#t3code/AnnotationStyles": [
+        "../../vendor/t3code/apps/desktop/src/preview/AnnotationStyles.generated.ts"
+      ],
+      "#t3code/*": ["../../vendor/t3code/apps/desktop/src/preview/*.ts"],
+      "electron": ["./src/content/electron.ts"]
+    }
+  },
+  "include": ["src", "scripts"]
+}

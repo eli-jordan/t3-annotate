@@ -1,0 +1,42 @@
+packages:
+  - apps/*
+  - packages/*
+  - vendor/t3code/oxlint-plugin-t3code
+  - vendor/t3code/packages/*
+
+allowBuilds:
+  esbuild: true
+
+# Versions follow T3 Code's catalog at the commit in vendor/t3code/vendor.json.
+catalog:
+  "@effect/platform-node": 4.2.0
+  "@effect/vitest": 4.2.0
+  "@types/node": 24.12.4
+  effect: 4.2.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+
+overrides:
+  "@effect/platform-node-shared": 4.2.0
+  "@effect/vitest": "catalog:"
+  "@effect/vitest>vitest": "-"
+  "@types/node": "catalog:"
+  effect: "catalog:"
+  vite: "catalog:"
+  vite-plus: "catalog:"
+
+packageExtensions:
+  # The patch makes @effect/vitest import vite-plus/test.
+  "@effect/vitest@*":
+    dependencies:
+      vite-plus: "catalog:"
+
+patchedDependencies:
+  "@effect/vitest@4.2.0": vendor/t3code/patches/@effect__vitest@4.2.0.patch
+
+strictPeerDependencies: true
+
+peerDependencyRules:
+  allowAny:
+    - typescript
+    - vite
