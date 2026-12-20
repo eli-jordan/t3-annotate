@@ -213,6 +213,22 @@ chrome.runtime.onMessage.addListener((message: { readonly op: string }, sender, 
   return true;
 });
 
+// A session renews only in the second half of its life, so check it even while nobody annotates.
+const RENEWAL_ALARM = "renew-sessions";
+const renewDue = () =>
+  void runtime.runPromise(
+    Effect.gen(function* () {
+      yield* (yield* T3Client.T3Client).renewDue;
+    }),
+  );
+void chrome.alarms.get(RENEWAL_ALARM).then(async (alarm) => {
+  if (alarm === undefined) await chrome.alarms.create(RENEWAL_ALARM, { periodInMinutes: 5 });
+});
+chrome.alarms.onAlarm.addListener(({ name }) => {
+  if (name === RENEWAL_ALARM) renewDue();
+});
+chrome.runtime.onStartup.addListener(renewDue);
+
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === "annotate") void annotateFromShortcut(tab);
 });

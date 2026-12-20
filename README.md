@@ -39,7 +39,7 @@ To update, run `git pull`, `pnpm install` and `pnpm build`, then press **Update*
 ## Use
 
 1. Open your app and press **Ctrl+Shift+K**, or click the icon and choose **Annotate this page**.
-2. Mark what you want changed and press **Attach**. Press Ctrl+Shift+K again to add more.
+2. Mark what you want changed and press **Attach**. The picker stays open for the next one; press **Done** or Esc when you have them all.
 3. Check the project and thread, add instructions, and press **Send to T3**.
 
 **Auto** picks, in order: the thread that started the app, an open thread in the app's checkout (running first, then most recent), or a new thread. Anything you choose yourself is remembered for that app.

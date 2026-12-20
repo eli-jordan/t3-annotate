@@ -11,7 +11,7 @@
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
-  "permissions": ["activeTab", "scripting", "storage"],
+  "permissions": ["activeTab", "alarms", "scripting", "storage"],
   "host_permissions": ["*://localhost/*", "*://*.localhost/*", "*://127.0.0.1/*"],
   "optional_host_permissions": ["*://*/*"],
   "action": {
