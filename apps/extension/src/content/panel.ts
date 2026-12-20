@@ -91,6 +91,8 @@ export const openPanel = (restored: {
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** Settles the wait for screenshot access: retry the capture, or go on without an image. */
   let resume: ((retry: boolean) => void) | null = null;
+  /** Why the draft could not be kept, shown when the dialog opens again. */
+  let unsaved: string | null = null;
 
   // The mode can change while a step waits, so each wait asks again.
   const modeIs = (expected: Mode) => mode === expected;
@@ -101,6 +103,7 @@ export const openPanel = (restored: {
     ui.host.setAttribute("aria-label", title);
     const drafting = next === "draft";
     ui.toggle.hidden = next !== "idle";
+    ui.toggle.title = "Annotate (Ctrl+Shift+K)";
     ui.panel.hidden = next === "idle" || next === "pick";
     ui.toggleText.textContent = title;
     ui.heading.textContent = title;
@@ -133,7 +136,8 @@ export const openPanel = (restored: {
         }),
       ),
     );
-    if (annotations.some(({ screenshot }) => screenshot === null)) {
+    if (unsaved !== null) ui.feedback.textContent = unsaved;
+    else if (annotations.some(({ screenshot }) => screenshot === null)) {
       ui.feedback.textContent = "Missing a screenshot? Press Ctrl+Shift+K to start with one.";
     }
     ui.input.focus({ preventScroll: true });
@@ -148,6 +152,11 @@ export const openPanel = (restored: {
   };
 
   const capture = async (area: CaptureArea): Promise<PreviewAnnotationPayload["screenshot"]> => {
+    if (!ui.toggle.hidden) {
+      // Keep the Done button out of the picture.
+      ui.toggle.hidden = true;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
     while (modeIs("pick")) {
       const reply = await ask("capture", area);
       if (!isFailure(reply)) return reply.screenshot;
@@ -174,19 +183,29 @@ export const openPanel = (restored: {
     if (mode === "pick") return cancelPick();
     if (mode === "sending") return;
     if (active) dismiss();
-    show("pick", "Select elements");
     void destination.refresh();
+    keepPicking();
+  };
+
+  /** Each attachment starts the next pick; Esc or Done opens the draft to send. */
+  const keepPicking = () => {
+    show("pick", "Select elements");
+    if (annotations.length > 0) {
+      ui.toggle.hidden = false;
+      ui.toggle.title = "Review and send (Esc)";
+      ui.toggleText.textContent = `Done · ${annotations.length} attached`;
+    }
     startPick({
       capture,
       finish: (annotation) => {
         resume?.(false);
-        if (annotation) {
-          annotations = [...annotations, annotation];
-          void save().then((reply) => {
-            if (isFailure(reply) && mode === "draft") ui.feedback.textContent = reply.error;
-          });
-        }
-        showDraft();
+        if (annotation === null) return showDraft();
+        annotations = [...annotations, annotation];
+        void save().then((reply) => {
+          unsaved = isFailure(reply) ? reply.error : null;
+          if (unsaved !== null && mode === "draft") ui.feedback.textContent = unsaved;
+        });
+        keepPicking();
       },
     });
   };
@@ -261,7 +280,11 @@ export const openPanel = (restored: {
       if (event.isTrusted) action();
     });
   };
-  onUserClick(ui.toggle, () => (annotations.length > 0 ? showDraft() : pick()));
+  onUserClick(ui.toggle, () => {
+    if (mode === "pick") cancelPick();
+    else if (annotations.length > 0) showDraft();
+    else pick();
+  });
   onUserClick(ui.add, pick);
   onUserClick(ui.close, dismiss);
   onUserClick(ui.minimise, dismiss);

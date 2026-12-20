@@ -19,8 +19,10 @@ import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
+import * as Semaphore from "effect/Semaphore";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -29,7 +31,7 @@ import * as RpcClient from "effect/rpc/RpcClient";
 import * as RpcSerialization from "effect/rpc/RpcSerialization";
 import * as Socket from "effect/socket/Socket";
 
-import type { Environment } from "../shared/Environment.ts";
+import { type Environment, renewalDue } from "../shared/Environment.ts";
 import * as Dpop from "./Dpop.ts";
 import * as EnvironmentStore from "./EnvironmentStore.ts";
 import { ShellView } from "./Shell.ts";
@@ -129,6 +131,8 @@ export class T3Client extends Context.Service<
       | PairingLinkUsedError
       | EnvironmentStore.EnvironmentStoreError
     >;
+    /** Renews every stored session that is due, so an idle browser stays paired. */
+    readonly renewDue: Effect.Effect<void>;
     readonly shell: (environment: Environment) => Effect.Effect<ShellView, T3ClientError>;
     /** An RPC client on its own socket, open until the scope closes. */
     readonly rpc: (environment: Environment) => Effect.Effect<T3Rpc, T3ClientError, Scope.Scope>;
@@ -205,7 +209,8 @@ const make = Effect.gen(function* () {
     readonly label: string;
     readonly credential: string;
     readonly credentialType: typeof AuthEnvironmentBootstrapTokenType | typeof AuthAccessTokenType;
-    readonly scopes: ReadonlyArray<string>;
+    /** Asked for when pairing; a renewal keeps the session's own, and T3 Code refuses one that names any. */
+    readonly scopes?: ReadonlyArray<string>;
     readonly proofOfPossession: boolean;
   }) {
     const operation = { label: input.label, operation: "pair" };
@@ -216,7 +221,7 @@ const make = Effect.gen(function* () {
         subject_token: input.credential,
         subject_token_type: input.credentialType,
         requested_token_type: AuthAccessTokenType,
-        scope: encodeOAuthScope(input.scopes),
+        ...(input.scopes === undefined ? {} : { scope: encodeOAuthScope(input.scopes) }),
         client_label: CLIENT_LABEL,
         client_device_type: "desktop",
       }),
@@ -268,26 +273,36 @@ const make = Effect.gen(function* () {
     return environment;
   });
 
-  /** Renews a DPoP session in the second half of its life; a failed renewal keeps the old token. */
+  // One renewal at a time, so two callers never spend the same token.
+  const renewing = yield* Semaphore.make(1);
+
+  /** The stored session, renewed when due; a failed renewal keeps the old token. */
   const current = Effect.fn("T3Client.current")(function* (environment: Environment) {
-    const now = yield* Clock.currentTimeMillis;
-    const halfway = (environment.issuedAt + environment.expiresAt) / 2;
-    if (environment.tokenType !== "DPoP" || now < halfway || now >= environment.expiresAt) {
-      return environment;
-    }
+    // The caller's copy may hold a token another caller has since replaced.
+    const latest = Option.getOrElse(
+      yield* store.get(environment.environmentId).pipe(Effect.orElseSucceed(Option.none)),
+      () => environment,
+    );
+    if (!renewalDue(latest, yield* Clock.currentTimeMillis)) return latest;
     return yield* exchange({
-      httpBaseUrl: environment.httpBaseUrl,
-      label: environment.label,
-      credential: environment.accessToken,
+      httpBaseUrl: latest.httpBaseUrl,
+      label: latest.label,
+      credential: latest.accessToken,
       credentialType: AuthAccessTokenType,
-      scopes: environment.scopes,
       proofOfPossession: true,
     }).pipe(
-      Effect.map((session): Environment => ({ ...environment, ...session })),
-      Effect.tap((renewed) => store.save(renewed)),
-      Effect.orElseSucceed(() => environment),
+      Effect.map((session): Environment => ({ ...latest, ...session })),
+      Effect.tap((renewed) => store.save(renewed).pipe(Effect.ignore)),
+      Effect.tapError((error) => Effect.logWarning(`Could not renew ${latest.label}`, error)),
+      Effect.orElseSucceed(() => latest),
     );
-  });
+  }, Semaphore.withPermit(renewing));
+
+  const renewDue: T3Client["Service"]["renewDue"] = store.list.pipe(
+    Effect.flatMap((environments) => Effect.forEach(environments, current, { discard: true })),
+    Effect.ignore,
+    Effect.withSpan("T3Client.renewDue"),
+  );
 
   const authorize = Effect.fn("T3Client.authorize")(function* (
     environment: Environment,
@@ -375,7 +390,7 @@ const make = Effect.gen(function* () {
     },
   );
 
-  return T3Client.of({ pair, shell, rpc, upload, tunnelUrl });
+  return T3Client.of({ pair, renewDue, shell, rpc, upload, tunnelUrl });
 });
 
 export const layer = Layer.effect(T3Client, make).pipe(
